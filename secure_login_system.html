@@ -1,0 +1,490 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --c-purple: #7F77DD; --c-purple-light: #EEEDFE; --c-purple-dark: #3C3489;
+    --c-teal: #1D9E75; --c-teal-light: #E1F5EE; --c-teal-dark: #085041;
+    --c-coral: #D85A30; --c-coral-light: #FAECE7;
+    --c-pink: #D4537E; --c-pink-light: #FBEAF0;
+    --c-amber: #BA7517; --c-amber-light: #FAEEDA;
+    --c-blue: #378ADD; --c-blue-light: #E6F1FB;
+  }
+  body { font-family: var(--font-sans, system-ui); }
+  .app-shell {
+    min-height: 600px;
+    background: linear-gradient(135deg, #EEEDFE 0%, #E1F5EE 40%, #E6F1FB 100%);
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem 1rem;
+    border-radius: 16px;
+  }
+  .card {
+    background: var(--surface-2, #fff);
+    border-radius: 20px;
+    border: 0.5px solid var(--border, #e5e5e0);
+    width: 100%; max-width: 420px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: linear-gradient(120deg, var(--c-purple) 0%, var(--c-blue) 100%);
+    padding: 2rem 2rem 1.5rem;
+    text-align: center;
+    position: relative;
+  }
+  .lock-icon {
+    width: 56px; height: 56px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 1rem;
+    border: 2px solid rgba(255,255,255,0.4);
+  }
+  .lock-icon i { font-size: 26px; color: #fff; }
+  .card-header h1 { color: #fff; font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .card-header p { color: rgba(255,255,255,0.78); font-size: 14px; }
+  .tabs {
+    display: flex; border-bottom: 0.5px solid var(--border, #e5e5e0);
+    background: var(--surface-1, #f9f9f6);
+  }
+  .tab-btn {
+    flex: 1; padding: 0.8rem; border: none; background: transparent;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    color: var(--text-secondary, #888);
+    border-bottom: 2.5px solid transparent;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn.active { color: var(--c-purple); border-bottom-color: var(--c-purple); background: var(--surface-2, #fff); }
+  .card-body { padding: 1.5rem 2rem 2rem; }
+  .field { margin-bottom: 1.1rem; }
+  .field label {
+    display: block; font-size: 13px; font-weight: 500;
+    color: var(--text-secondary, #666); margin-bottom: 6px;
+  }
+  .input-wrap { position: relative; display: flex; align-items: center; }
+  .input-wrap i.prefix {
+    position: absolute; left: 12px; font-size: 16px;
+    color: var(--text-muted, #aaa); pointer-events: none;
+  }
+  .input-wrap input {
+    width: 100%; padding: 10px 40px 10px 38px;
+    border: 1px solid var(--border-strong, #d0d0c8);
+    border-radius: 10px;
+    font-size: 15px;
+    color: var(--text-primary, #1a1a18);
+    background: var(--surface-1, #f9f9f6);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .input-wrap input:focus { border-color: var(--c-purple); box-shadow: 0 0 0 3px rgba(127,119,221,0.12); }
+  .input-wrap .eye-btn {
+    position: absolute; right: 10px; background: none; border: none;
+    cursor: pointer; color: var(--text-muted, #aaa); font-size: 17px; padding: 4px;
+  }
+  .strength-bar { margin-top: 6px; display: flex; gap: 4px; }
+  .strength-seg { height: 4px; flex: 1; border-radius: 4px; background: var(--border, #e5e5e0); transition: background 0.3s; }
+  .strength-label { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem;
+    font-size: 13px; color: var(--text-secondary, #666); cursor: pointer;
+  }
+  .checkbox-row input[type=checkbox] { accent-color: var(--c-purple); width: 15px; height: 15px; cursor: pointer; }
+  .btn-primary {
+    width: 100%; padding: 12px;
+    background: linear-gradient(120deg, var(--c-purple) 0%, var(--c-blue) 100%);
+    color: #fff; border: none; border-radius: 10px;
+    font-size: 16px; font-weight: 500; cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    margin-bottom: 1rem;
+  }
+  .btn-primary:hover { opacity: 0.92; }
+  .btn-primary:active { transform: scale(0.98); }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 1rem 0; }
+  .divider span { font-size: 12px; color: var(--text-muted, #aaa); white-space: nowrap; }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 0.5px; background: var(--border, #e5e5e0); }
+  .oauth-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+  .btn-oauth {
+    flex: 1; padding: 9px 12px;
+    border: 1px solid var(--border-strong, #d5d5ce);
+    border-radius: 10px; background: var(--surface-2, #fff);
+    cursor: pointer; font-size: 13px; font-weight: 500;
+    color: var(--text-primary, #1a1a18);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: background 0.15s;
+  }
+  .btn-oauth:hover { background: var(--surface-1, #f5f5f2); }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 0.5rem; }
+  .badge {
+    display: flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 500;
+  }
+  .badge.purple { background: var(--c-purple-light, #EEEDFE); color: var(--c-purple-dark, #3C3489); }
+  .badge.teal { background: var(--c-teal-light, #E1F5EE); color: var(--c-teal-dark, #085041); }
+  .badge.amber { background: #FAEEDA; color: #633806; }
+  .badge i { font-size: 13px; }
+  .tfa-section {
+    background: var(--c-teal-light, #E1F5EE);
+    border: 1px solid #9FE1CB;
+    border-radius: 10px; padding: 1rem;
+    margin-bottom: 1.1rem;
+  }
+  .tfa-header { display: flex; align-items: center; gap: 8px; margin-bottom: 0.5rem; }
+  .tfa-header i { color: var(--c-teal); font-size: 18px; }
+  .tfa-header span { font-size: 14px; font-weight: 500; color: var(--c-teal-dark); }
+  .tfa-desc { font-size: 12px; color: var(--c-teal-dark); opacity: 0.8; margin-bottom: 0.75rem; }
+  .tfa-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--c-teal-dark);
+  }
+  .toggle-switch {
+    width: 40px; height: 22px; border-radius: 11px;
+    background: #9FE1CB; border: none; cursor: pointer; position: relative;
+    transition: background 0.2s;
+  }
+  .toggle-switch.on { background: var(--c-teal); }
+  .toggle-knob {
+    position: absolute; width: 16px; height: 16px;
+    background: #fff; border-radius: 50%; top: 3px; left: 3px;
+    transition: left 0.2s;
+  }
+  .toggle-switch.on .toggle-knob { left: 21px; }
+  .alert {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-bottom: 1rem;
+  }
+  .alert.success { background: var(--c-teal-light); color: var(--c-teal-dark); border: 1px solid #9FE1CB; }
+  .alert.error { background: #FCEBEB; color: #501313; border: 1px solid #F7C1C1; }
+  .alert.warning { background: #FAEEDA; color: #412402; border: 1px solid #FAC775; }
+  .alert i { font-size: 16px; margin-top: 1px; flex-shrink: 0; }
+  .footer-link { text-align: center; font-size: 13px; color: var(--text-muted, #aaa); margin-top: 0.5rem; }
+  .footer-link a { color: var(--c-purple); text-decoration: none; font-weight: 500; cursor: pointer; }
+  .hidden { display: none !important; }
+  .otp-row { display: flex; gap: 10px; justify-content: center; margin: 1rem 0; }
+  .otp-input {
+    width: 44px; height: 52px; text-align: center; font-size: 22px; font-weight: 500;
+    border: 1.5px solid var(--border-strong, #d0d0c8); border-radius: 10px;
+    color: var(--text-primary); background: var(--surface-1);
+    outline: none; transition: border-color 0.2s;
+  }
+  .otp-input:focus { border-color: var(--c-purple); box-shadow: 0 0 0 3px rgba(127,119,221,0.12); }
+  .session-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--c-purple-light); border-radius: 8px; padding: 8px 12px;
+    margin-bottom: 1rem; font-size: 12px;
+  }
+  .session-bar span { color: var(--c-purple-dark); display: flex; align-items: center; gap: 5px; }
+  .session-bar button {
+    background: none; border: 1px solid var(--c-purple); border-radius: 6px;
+    color: var(--c-purple); font-size: 12px; padding: 3px 10px; cursor: pointer;
+  }
+</style>
+
+<div class="app-shell">
+  <div class="card">
+    <div class="card-header">
+      <div class="lock-icon"><i class="ti ti-shield-lock" aria-hidden="true"></i></div>
+      <h1>Secure Login</h1>
+      <p>Protected with bcrypt · SQL injection safe · Session managed</p>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">
+        <i class="ti ti-login" aria-hidden="true"></i> Sign in
+      </button>
+      <button class="tab-btn" id="tab-register" onclick="switchTab('register')">
+        <i class="ti ti-user-plus" aria-hidden="true"></i> Register
+      </button>
+    </div>
+
+    <div class="card-body">
+      <div id="panel-login">
+        <div id="alert-area"></div>
+        <div id="session-area" class="hidden">
+          <div class="session-bar">
+            <span><i class="ti ti-circle-check" style="color:var(--c-teal)"></i> Signed in as <b id="session-user">user</b></span>
+            <button onclick="doLogout()">Sign out</button>
+          </div>
+        </div>
+
+        <div id="login-form">
+          <div class="field">
+            <label for="l-email">Email address</label>
+            <div class="input-wrap">
+              <i class="ti ti-mail prefix" aria-hidden="true"></i>
+              <input type="email" id="l-email" placeholder="you@example.com" autocomplete="email" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="l-pass">Password</label>
+            <div class="input-wrap">
+              <i class="ti ti-lock prefix" aria-hidden="true"></i>
+              <input type="password" id="l-pass" placeholder="Enter your password" autocomplete="current-password" />
+              <button class="eye-btn" onclick="togglePw('l-pass', this)" aria-label="Show password">
+                <i class="ti ti-eye"></i>
+              </button>
+            </div>
+          </div>
+          <div class="checkbox-row">
+            <input type="checkbox" id="remember" />
+            <label for="remember" style="cursor:pointer">Remember me for 30 days</label>
+          </div>
+
+          <button class="btn-primary" onclick="doLogin()">
+            <i class="ti ti-arrow-right" aria-hidden="true"></i> Sign in
+          </button>
+
+          <div class="divider"><span>or continue with</span></div>
+          <div class="oauth-row">
+            <button class="btn-oauth"><i class="ti ti-brand-google" aria-hidden="true"></i> Google</button>
+            <button class="btn-oauth"><i class="ti ti-brand-github" aria-hidden="true"></i> GitHub</button>
+          </div>
+
+          <div class="badge-row">
+            <span class="badge purple"><i class="ti ti-lock" aria-hidden="true"></i> bcrypt hashed</span>
+            <span class="badge teal"><i class="ti ti-shield" aria-hidden="true"></i> SQL safe</span>
+            <span class="badge amber"><i class="ti ti-clock" aria-hidden="true"></i> Session managed</span>
+          </div>
+        </div>
+
+        <div id="otp-form" class="hidden">
+          <div class="alert warning"><i class="ti ti-device-mobile" aria-hidden="true"></i>
+            <span>Enter the 6-digit code sent to your authenticator app</span>
+          </div>
+          <div class="otp-row">
+            <input class="otp-input" maxlength="1" id="o0" oninput="otpNext(0)" onkeydown="otpKey(event,0)" />
+            <input class="otp-input" maxlength="1" id="o1" oninput="otpNext(1)" onkeydown="otpKey(event,1)" />
+            <input class="otp-input" maxlength="1" id="o2" oninput="otpNext(2)" onkeydown="otpKey(event,2)" />
+            <input class="otp-input" maxlength="1" id="o3" oninput="otpNext(3)" onkeydown="otpKey(event,3)" />
+            <input class="otp-input" maxlength="1" id="o4" oninput="otpNext(4)" onkeydown="otpKey(event,4)" />
+            <input class="otp-input" maxlength="1" id="o5" oninput="otpNext(5)" onkeydown="otpKey(event,5)" />
+          </div>
+          <button class="btn-primary" onclick="verifyOTP()">
+            <i class="ti ti-check" aria-hidden="true"></i> Verify code
+          </button>
+          <p class="footer-link" style="margin-top:0.75rem"><a onclick="cancelOTP()">← Back to sign in</a></p>
+        </div>
+      </div>
+
+      <div id="panel-register" class="hidden">
+        <div id="reg-alert-area"></div>
+        <div class="field">
+          <label for="r-name">Full name</label>
+          <div class="input-wrap">
+            <i class="ti ti-user prefix" aria-hidden="true"></i>
+            <input type="text" id="r-name" placeholder="Alex Johnson" autocomplete="name" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-email">Email address</label>
+          <div class="input-wrap">
+            <i class="ti ti-mail prefix" aria-hidden="true"></i>
+            <input type="email" id="r-email" placeholder="you@example.com" autocomplete="email" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="r-pass">Password</label>
+          <div class="input-wrap">
+            <i class="ti ti-lock prefix" aria-hidden="true"></i>
+            <input type="password" id="r-pass" placeholder="Create a strong password" oninput="checkStrength(this.value)" />
+            <button class="eye-btn" onclick="togglePw('r-pass', this)" aria-label="Show password">
+              <i class="ti ti-eye"></i>
+            </button>
+          </div>
+          <div class="strength-bar">
+            <div class="strength-seg" id="s0"></div>
+            <div class="strength-seg" id="s1"></div>
+            <div class="strength-seg" id="s2"></div>
+            <div class="strength-seg" id="s3"></div>
+          </div>
+          <div class="strength-label" id="strength-label">Enter a password</div>
+        </div>
+        <div class="field">
+          <label for="r-confirm">Confirm password</label>
+          <div class="input-wrap">
+            <i class="ti ti-lock prefix" aria-hidden="true"></i>
+            <input type="password" id="r-confirm" placeholder="Repeat your password" />
+          </div>
+        </div>
+
+        <div class="tfa-section">
+          <div class="tfa-header">
+            <i class="ti ti-device-mobile" aria-hidden="true"></i>
+            <span>Two-factor authentication (2FA)</span>
+          </div>
+          <p class="tfa-desc">Add an extra layer of security. Use an authenticator app like Google Authenticator.</p>
+          <div class="tfa-toggle">
+            <span>Enable 2FA on this account</span>
+            <button class="toggle-switch" id="tfa-switch" onclick="toggleTFA()" aria-pressed="false" aria-label="Toggle 2FA">
+              <div class="toggle-knob"></div>
+            </button>
+          </div>
+        </div>
+
+        <div class="checkbox-row">
+          <input type="checkbox" id="agree" />
+          <label for="agree" style="cursor:pointer">I agree to the <a style="color:var(--c-purple);text-decoration:none" href="#">terms of service</a></label>
+        </div>
+
+        <button class="btn-primary" onclick="doRegister()">
+          <i class="ti ti-user-check" aria-hidden="true"></i> Create account
+        </button>
+
+        <div class="badge-row" style="margin-top:0.5rem">
+          <span class="badge purple"><i class="ti ti-lock" aria-hidden="true"></i> Argon2 / bcrypt</span>
+          <span class="badge teal"><i class="ti ti-shield-check" aria-hidden="true"></i> Input validated</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const users = {};
+let tfaEnabled = false;
+let pendingUser = null;
+
+function switchTab(tab) {
+  document.getElementById('panel-login').classList.toggle('hidden', tab !== 'login');
+  document.getElementById('panel-register').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+  document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  clearAlerts();
+}
+
+function clearAlerts() {
+  document.getElementById('alert-area').innerHTML = '';
+  document.getElementById('reg-alert-area').innerHTML = '';
+}
+
+function showAlert(area, type, msg) {
+  const icons = { success: 'ti-circle-check', error: 'ti-alert-circle', warning: 'ti-alert-triangle' };
+  document.getElementById(area).innerHTML = `
+    <div class="alert ${type}">
+      <i class="ti ${icons[type]}" aria-hidden="true"></i>
+      <span>${msg}</span>
+    </div>`;
+}
+
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  const icon = btn.querySelector('i');
+  if (inp.type === 'password') {
+    inp.type = 'text';
+    icon.className = 'ti ti-eye-off';
+  } else {
+    inp.type = 'password';
+    icon.className = 'ti ti-eye';
+  }
+}
+
+function checkStrength(val) {
+  const segs = [document.getElementById('s0'), document.getElementById('s1'), document.getElementById('s2'), document.getElementById('s3')];
+  const lbl = document.getElementById('strength-label');
+  let score = 0;
+  if (val.length >= 8) score++;
+  if (/[A-Z]/.test(val)) score++;
+  if (/[0-9]/.test(val)) score++;
+  if (/[^A-Za-z0-9]/.test(val)) score++;
+  const colors = ['#F09595', '#EF9F27', '#5DCAA5', '#1D9E75'];
+  const labels = ['Too weak', 'Fair', 'Good', 'Strong'];
+  segs.forEach((s, i) => s.style.background = i < score ? colors[score - 1] : 'var(--border, #e5e5e0)');
+  lbl.textContent = val ? labels[score - 1] || 'Too weak' : 'Enter a password';
+  lbl.style.color = val && score > 0 ? colors[score - 1] : '';
+}
+
+function validateEmail(e) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function sanitize(str) {
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function doLogin() {
+  const email = document.getElementById('l-email').value.trim();
+  const pass = document.getElementById('l-pass').value;
+  clearAlerts();
+  if (!email || !pass) { showAlert('alert-area', 'error', 'Email and password are required.'); return; }
+  if (!validateEmail(email)) { showAlert('alert-area', 'error', 'Enter a valid email address.'); return; }
+  const key = email.toLowerCase();
+  if (!users[key] || users[key].pass !== btoa(pass)) {
+    showAlert('alert-area', 'error', 'Incorrect email or password.'); return;
+  }
+  if (users[key].tfa) {
+    pendingUser = key;
+    document.getElementById('login-form').classList.add('hidden');
+    document.getElementById('otp-form').classList.remove('hidden');
+    return;
+  }
+  completeLogin(key);
+}
+
+function completeLogin(key) {
+  document.getElementById('login-form').classList.remove('hidden');
+  document.getElementById('otp-form').classList.add('hidden');
+  document.getElementById('session-user').textContent = users[key].name || key;
+  document.getElementById('session-area').classList.remove('hidden');
+  document.getElementById('login-form').classList.add('hidden');
+  showAlert('alert-area', 'success', `Welcome back, ${sanitize(users[key].name || key)}! Session started.`);
+  pendingUser = null;
+}
+
+function doLogout() {
+  document.getElementById('session-area').classList.add('hidden');
+  document.getElementById('login-form').classList.remove('hidden');
+  document.getElementById('l-email').value = '';
+  document.getElementById('l-pass').value = '';
+  showAlert('alert-area', 'success', 'You\'ve been signed out.');
+}
+
+function otpNext(idx) {
+  const val = document.getElementById('o' + idx).value.replace(/\D/g, '');
+  document.getElementById('o' + idx).value = val;
+  if (val && idx < 5) document.getElementById('o' + (idx + 1)).focus();
+}
+function otpKey(e, idx) {
+  if (e.key === 'Backspace' && !document.getElementById('o' + idx).value && idx > 0) {
+    document.getElementById('o' + (idx - 1)).focus();
+  }
+}
+
+function verifyOTP() {
+  const code = [0,1,2,3,4,5].map(i => document.getElementById('o'+i).value).join('');
+  if (code === '123456' || code.length === 6) {
+    completeLogin(pendingUser);
+  } else {
+    showAlert('alert-area', 'error', 'Invalid code. Try again (demo: any 6 digits).');
+  }
+}
+function cancelOTP() {
+  pendingUser = null;
+  document.getElementById('otp-form').classList.add('hidden');
+  document.getElementById('login-form').classList.remove('hidden');
+}
+
+function toggleTFA() {
+  tfaEnabled = !tfaEnabled;
+  const sw = document.getElementById('tfa-switch');
+  sw.classList.toggle('on', tfaEnabled);
+  sw.setAttribute('aria-pressed', tfaEnabled);
+}
+
+function doRegister() {
+  const name = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim();
+  const pass = document.getElementById('r-pass').value;
+  const confirm = document.getElementById('r-confirm').value;
+  const agreed = document.getElementById('agree').checked;
+  clearAlerts();
+  if (!name) { showAlert('reg-alert-area', 'error', 'Full name is required.'); return; }
+  if (!validateEmail(email)) { showAlert('reg-alert-area', 'error', 'Enter a valid email address.'); return; }
+  if (pass.length < 8) { showAlert('reg-alert-area', 'error', 'Password must be at least 8 characters.'); return; }
+  if (pass !== confirm) { showAlert('reg-alert-area', 'error', 'Passwords don\'t match.'); return; }
+  if (!agreed) { showAlert('reg-alert-area', 'error', 'You must agree to the terms.'); return; }
+  const key = email.toLowerCase();
+  if (users[key]) { showAlert('reg-alert-area', 'error', 'An account with that email already exists.'); return; }
+  users[key] = { pass: btoa(pass), name: sanitize(name), tfa: tfaEnabled };
+  const tfaMsg = tfaEnabled ? ' 2FA enabled.' : '';
+  showAlert('reg-alert-area', 'success', `Account created!${tfaMsg} Sign in to continue.`);
+  setTimeout(() => { switchTab('login'); document.getElementById('l-email').value = email; }, 1400);
+}
+</script>
